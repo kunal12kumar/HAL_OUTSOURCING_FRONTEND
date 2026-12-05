@@ -17,6 +17,13 @@ export default function Page() {
         title="AI Vendor Evaluation"
         subtitle="Demonstration module. It works from uploaded documents only and does not change orders, tenders or vendors in the workflow."
       />
+      <Card title="Vendor certification screening" className="mb-6" actions={<Button href="/staff/evaluation/certification" size="sm">Open</Button>}>
+        <p className="text-sm text-slate-600">
+          Upload a tender, confirm its certification requirements, and screen each vendor against them. Only vendors that pass reach technical and
+          commercial evaluation. Models run on this machine.
+        </p>
+      </Card>
+      <h2 className="mb-3 text-sm font-semibold text-slate-900">Quotation analysis</h2>
       <div className="mb-6 grid gap-6 md:grid-cols-2">
         <Card title="1. Vendor document upload" actions={<Button href="/staff/evaluation/vendor-documents" size="sm">Open</Button>}>
           <p className="text-sm text-slate-600">Upload quotations, datasheets, specifications and certificates for each vendor. Files are read, classified and indexed automatically.</p>

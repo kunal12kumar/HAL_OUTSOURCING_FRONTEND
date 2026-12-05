@@ -2,6 +2,7 @@
 const nextConfig = {
   /* config options here */
   output: "standalone",
+  devIndicators: false, // hide the floating development badge during demonstrations
   turbopack: {
     rules: {
       "*.css": {

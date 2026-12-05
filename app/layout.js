@@ -1,3 +1,5 @@
+// Fonts are bundled with the app (no calls to an external font service).
+import "@fontsource-variable/inter";
 import "./globals.css";
 
 export const metadata = {
