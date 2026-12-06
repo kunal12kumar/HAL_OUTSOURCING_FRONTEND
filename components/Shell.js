@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, useEffect } from "react";
+import { PhotoCredit, Tricolor } from "@/components/Brand";
 import { Spinner } from "@/components/ui";
 import { staff, vendor } from "@/lib/api";
 import { ROLE_LABELS } from "@/lib/format";
@@ -82,42 +83,50 @@ export default function Shell({ portal, children }) {
   return (
     <UserContext.Provider value={user}>
       <div className={`flex min-h-screen flex-col ${cfg.themeClass}`}>
-        <header className="bg-brand-800 text-white">
-          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-            <Link href={cfg.home} className="flex items-baseline gap-3">
-              <span className="text-base font-semibold tracking-wide">{cfg.title}</span>
-              <span className="text-sm text-brand-200">{cfg.subtitle}</span>
+        <Tricolor />
+        <header className="tejas-banner text-white">
+          <div className="mx-auto flex max-w-7xl flex-wrap items-start justify-between gap-4 px-4 pb-5 pt-5 sm:px-6">
+            <Link href={cfg.home} className="block">
+              <span className="block text-xs text-slate-200">Hindustan Aeronautics Limited</span>
+              <span className="mt-0.5 block text-2xl font-semibold">{cfg.title}</span>
+              <span className="block text-sm text-slate-200">{cfg.subtitle}</span>
             </Link>
             <div className="flex items-center gap-4 text-sm">
-              <span className="hidden text-brand-100 sm:inline">
-                {user.first_name || user.username} &middot; {who}
+              <span className="hidden text-slate-100 sm:inline">
+                {user.first_name || user.username}, {who}
               </span>
               {!mustChange && (
-                <Link href={cfg.account} className="text-brand-200 hover:text-white">
+                <Link href={cfg.account} className="text-slate-200 underline-offset-4 hover:underline">
                   Password
                 </Link>
               )}
-              <button type="button" onClick={signOut} className="rounded bg-white/10 px-3 py-1.5 hover:bg-white/20">
+              <button type="button" onClick={signOut} className="rounded-md border border-white/60 bg-slate-950/40 px-3 py-1.5 text-xs font-medium hover:bg-slate-950/70">
                 Sign out
               </button>
             </div>
           </div>
-          {nav.length > 0 && (
-            <nav className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 sm:px-6" aria-label="Main">
+        </header>
+        {nav.length > 0 && (
+          <nav className="sticky top-0 z-40 bg-brand-900 text-white" aria-label="Main">
+            <div className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 sm:px-6">
               {nav.map((n) => (
                 <Link
                   key={n.href}
                   href={n.href}
-                  className={`whitespace-nowrap border-b-2 px-3 py-2 text-sm ${active(n) ? "border-white text-white" : "border-transparent text-brand-200 hover:text-white"}`}
+                  aria-current={active(n) ? "page" : undefined}
+                  className={`whitespace-nowrap border-b-2 px-3 py-2.5 text-sm ${active(n) ? "border-white font-medium text-white" : "border-transparent text-slate-300 hover:text-white"}`}
                 >
                   {n.label}
                 </Link>
               ))}
-            </nav>
-          )}
-        </header>
-        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6">{children}</main>
-        <footer className="py-4 text-center text-xs text-slate-400">HAL Tejas Division &middot; Outsourcing management system</footer>
+            </div>
+          </nav>
+        )}
+        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6">{children}</main>
+        <footer className="border-t border-slate-200 bg-white px-4 py-4 text-center text-xs text-slate-500">
+          <p className="font-medium">HAL Tejas Division &middot; Outsourcing management system</p>
+          <PhotoCredit className="mt-1 text-slate-400" />
+        </footer>
       </div>
     </UserContext.Provider>
   );

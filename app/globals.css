@@ -9,7 +9,9 @@
   --brand-700: #173f70;
   --brand-800: #122f54;
   --brand-900: #0b2038;
-  --background: #f4f6f9;
+  --background: #f3f4f6;
+  --saffron: #ff9933;
+  --india-green: #138808;
   --foreground: #1b2330;
 }
 
@@ -36,11 +38,50 @@
   --color-brand-900: var(--brand-900);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* Tokens used by the certification screening screens (cer/). */
+  --color-bg: var(--background);
+  --color-surface: #ffffff;
+  --color-fg: var(--foreground);
+  --color-muted: #64748b;
+  --color-line: #cbd5e1;
+  --color-brand: var(--brand-600);
+  --color-brandfg: #ffffff;
+  --color-saffron: var(--saffron);
+  --color-india-green: var(--india-green);
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  /* Restrained corners and flat surfaces across the whole portal. */
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --radius-lg: 3px;
+  --radius-xl: 3px;
+  --shadow-sm: 0 0 #0000;
+}
+
+/* A border with no colour of its own uses the portal line colour, not the text colour. */
+@layer base {
+  *, ::before, ::after {
+    border-color: #cbd5e1;
+  }
+}
+
+input:not([type=checkbox], [type=radio]):focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--brand-600);
+  outline-offset: -1px;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
+}
+
+/* Photo banner used by the portal header, login and landing pages. The tint follows the portal theme. */
+.tejas-banner {
+  background-color: var(--brand-900);
+  background-image:
+    linear-gradient(90deg, var(--brand-900) 0%, color-mix(in srgb, var(--brand-900) 82%, transparent) 42%, color-mix(in srgb, var(--brand-800) 30%, transparent) 100%),
+    url("/tejas.jpg");
+  background-size: cover;
+  background-position: center 40%;
 }

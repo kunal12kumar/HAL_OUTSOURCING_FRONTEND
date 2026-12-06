@@ -15,7 +15,7 @@ const BUTTONS = {
 
 export function Button({ variant = "primary", size = "md", className, href, ...props }) {
   const classes = cx(
-    "inline-flex items-center justify-center gap-2 rounded-md font-medium shadow-sm transition focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
+    "inline-flex items-center justify-center gap-2 rounded-md font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
     size === "sm" ? "px-2.5 py-1.5 text-xs" : "px-3.5 py-2 text-sm",
     BUTTONS[variant],
     className
@@ -26,10 +26,10 @@ export function Button({ variant = "primary", size = "md", className, href, ...p
 
 export function Card({ title, actions, children, className, padded = true }) {
   return (
-    <section className={cx("rounded-lg border border-slate-200 bg-white shadow-sm", className)}>
+    <section className={cx("rounded-lg border border-slate-300 bg-white", className)}>
       {(title || actions) && (
-        <header className="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-3">
-          <h2 className="text-sm font-semibold text-slate-800">{title}</h2>
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-300 bg-slate-50 px-5 py-2.5">
+          <h2 className="text-sm font-semibold text-slate-900">{title}</h2>
           <div className="flex items-center gap-2">{actions}</div>
         </header>
       )}
@@ -40,7 +40,7 @@ export function Card({ title, actions, children, className, padded = true }) {
 
 export function PageHeader({ title, subtitle, actions, back }) {
   return (
-    <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-3 border-b border-slate-300 pb-3">
       <div>
         {back && (
           <Link href={back.href} className="mb-1 inline-block text-xs font-medium text-brand-600 hover:underline">
@@ -65,7 +65,7 @@ const BADGES = {
 
 export function Badge({ tone = "blue", children }) {
   return (
-    <span className={cx("inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset", BADGES[tone])}>
+    <span className={cx("inline-flex items-center rounded-sm px-1.5 py-0.5 text-xs font-medium ring-1 ring-inset", BADGES[tone])}>
       {children}
     </span>
   );
@@ -82,7 +82,7 @@ export function Alert({ tone = "red", children }) {
     green: "border-emerald-200 bg-emerald-50 text-emerald-800",
     blue: "border-blue-200 bg-blue-50 text-blue-800",
   };
-  return <div role="alert" className={cx("rounded-md border px-4 py-3 text-sm", styles[tone])}>{children}</div>;
+  return <div role="alert" className={cx("rounded-lg border px-4 py-3 text-sm", styles[tone])}>{children}</div>;
 }
 
 export function Spinner({ label = "Loading..." }) {
@@ -96,9 +96,9 @@ export function Empty({ children }) {
 export function Stat({ label, value, tone, hint }) {
   const color = tone === "red" ? "text-red-600" : tone === "amber" ? "text-amber-600" : "text-slate-900";
   return (
-    <div className="rounded-lg border border-slate-200 bg-white px-4 py-3 shadow-sm">
-      <p className="text-xs font-medium uppercase tracking-wide text-slate-500">{label}</p>
-      <p className={cx("mt-1 text-2xl font-semibold", color)}>{value}</p>
+    <div className="rounded-lg border border-slate-300 bg-white px-4 py-3">
+      <p className="text-xs font-medium text-slate-600">{label}</p>
+      <p className={cx("mt-1 text-2xl font-semibold tabular-nums", color)}>{value}</p>
       {hint && <p className="mt-0.5 text-xs text-slate-400">{hint}</p>}
     </div>
   );
@@ -109,7 +109,7 @@ export function Table({ columns, rows, empty = "Nothing to show.", onRowClick, r
   return (
     <div className="overflow-x-auto">
       <table className="min-w-full divide-y divide-slate-200 text-sm">
-        <thead>
+        <thead className="bg-slate-50">
           <tr>
             {columns.map((c) => (
               <th key={c.key} className={cx("whitespace-nowrap px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500", c.align === "right" && "text-right")}>
@@ -120,7 +120,7 @@ export function Table({ columns, rows, empty = "Nothing to show.", onRowClick, r
         </thead>
         <tbody className="divide-y divide-slate-100">
           {rows.map((row) => (
-            <tr key={rowKey(row)} onClick={onRowClick ? () => onRowClick(row) : undefined} className={cx(onRowClick && "cursor-pointer hover:bg-slate-50")}>
+            <tr key={rowKey(row)} onClick={onRowClick ? () => onRowClick(row) : undefined} className={cx("hover:bg-slate-50", onRowClick && "cursor-pointer")}>
               {columns.map((c) => (
                 <td key={c.key} className={cx("px-3 py-2.5 align-top text-slate-700", c.align === "right" && "text-right tabular-nums", c.nowrap && "whitespace-nowrap")}>
                   {c.render ? c.render(row) : row[c.key]}
@@ -147,7 +147,7 @@ export function DefinitionList({ items }) {
   );
 }
 
-const FIELD = "block w-full rounded-md border-0 px-3 py-2 text-sm text-slate-900 shadow-sm ring-1 ring-inset ring-slate-300 placeholder:text-slate-400 focus:ring-2 focus:ring-inset focus:ring-brand-600";
+const FIELD = "block w-full rounded-lg border-0 px-3 py-2 text-sm text-slate-900 shadow-sm ring-1 ring-inset ring-slate-300 placeholder:text-slate-400 focus:ring-2 focus:ring-inset focus:ring-brand-600";
 
 export function Field({ label, help, required, children, htmlFor }) {
   return (
@@ -197,9 +197,9 @@ export function Modal({ title, onClose, children, wide }) {
         aria-modal="true"
         aria-label={title}
         onMouseDown={(e) => e.stopPropagation()}
-        className={cx("w-full rounded-lg bg-white shadow-xl", wide ? "max-w-2xl" : "max-w-lg")}
+        className={cx("w-full rounded-lg border border-slate-400 bg-white", wide ? "max-w-2xl" : "max-w-lg")}
       >
-        <header className="flex items-center justify-between border-b border-slate-100 px-5 py-3">
+        <header className="flex items-center justify-between border-b border-slate-300 bg-slate-50 px-5 py-3">
           <h2 className="text-base font-semibold text-slate-900">{title}</h2>
           <button type="button" onClick={onClose} aria-label="Close" className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600">
             &times;
