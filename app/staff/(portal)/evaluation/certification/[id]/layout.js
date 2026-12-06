@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useParams, usePathname } from "next/navigation";
-import { ReviewerToken } from "@/cer/components/ReviewerToken";
+import { ServiceStatus } from "@/cer/components/ServiceStatus";
 import { StatusBadge, formatDate } from "@/cer/components/ui";
 import { useApi } from "@/cer/hooks/useApi";
 
@@ -33,7 +33,7 @@ export default function EvaluationLayout({ children }) {
             </div>
             {data && <p className="mt-0.5 text-xs text-slate-500">Created {formatDate(data.created_at)}</p>}
           </div>
-          <ReviewerToken />
+          <ServiceStatus />
         </div>
         <nav aria-label="Evaluation steps" className="flex overflow-x-auto border-t border-slate-300 bg-slate-50">
           {GROUPS.map(([group, steps], g) => (

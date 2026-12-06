@@ -28,7 +28,7 @@ export function AddCriterionForm({ evaluationId, onAdded }) {
         kind: f.kind, name: f.name, parameter: f.kind === "COMMERCIAL" && f.parameter ? f.parameter : null, comparator: f.comparator,
         required_value: contains || f.value === "" ? null : Number(f.value), required_text: contains ? f.text : null,
         unit: f.unit || null, mandatory: f.mandatory, weight: Number(f.weight), supporting_text: f.quote, reason: f.reason,
-      }, true);
+      });
       setF(blank);
       setOpen(false);
       await onAdded();
@@ -63,7 +63,7 @@ export function AddCriterionForm({ evaluationId, onAdded }) {
     </label>
     {error && <ErrorBox error={error}/>}
     <div className="flex gap-2">
-    <Button disabled={busy || !f.name || f.quote.length < 8 || f.reason.length < 10} onClick={submit}>Add criterion (reviewer token required)</Button>
+    <Button disabled={busy || !f.name || f.quote.length < 8 || f.reason.length < 10} onClick={submit}>Add criterion</Button>
     <Button variant="secondary" onClick={() => { setOpen(false); setError(undefined); }}>Cancel</Button>
     </div>
   </div>);

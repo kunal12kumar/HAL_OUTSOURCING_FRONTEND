@@ -95,7 +95,7 @@ export function CriteriaPanel({ evaluationId }) {
       <Button disabled={busy || unresolved.length > 0} onClick={() => run(() => api.post(`/evaluations/${evaluationId}/criteria/confirm`, {
         decisions: Object.entries(decisions).map(([criterion_code, d]) => ({ criterion_code, action: d.action, reason: d.reason, edit: d.action === "edit" ? d.edit : undefined })),
         config: { ...cfg, weight_commercial: Number((1 - cfg.weight_technical).toFixed(4)) },
-      }, true))}>Confirm criteria and rules (reviewer token required)</Button>
+      }))}>Confirm criteria and rules</Button>
     </div>)}
     {status === "CONFIRMED" && data.config && <p className="mt-3 text-xs text-muted">Rules: {JSON.stringify(data.config)}</p>}
   </Card>);

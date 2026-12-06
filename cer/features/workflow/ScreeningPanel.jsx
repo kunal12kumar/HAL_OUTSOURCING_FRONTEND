@@ -1,9 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { Badge, Button, Card, ErrorBox, LinkButton, Notice, PageHeader, Spinner, StatusBadge, Table, Td, formatDate } from "@/cer/components/ui";
 import { useApi } from "@/cer/hooks/useApi";
 import { api, downloadUrl } from "@/cer/services/api";
+import { Button as PortalButton, Modal } from "@/components/ui";
 
 export function ScreeningPanel({ evaluationId }) {
   const ev = useApi(`/evaluations/${evaluationId}`, 4000);
@@ -11,10 +13,12 @@ export function ScreeningPanel({ evaluationId }) {
   const wf = useApi(`/evaluations/${evaluationId}/workflow`, (d) => (d && d.workflow_status === "RUNNING" ? 1500 : 4000));
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState();
+  const criteria = useApi(`/evaluations/${evaluationId}/criteria`, 4000);
+  const [warning, setWarning] = useState(false);
 
   if (wf.error)
     return <ErrorBox error={wf.error}/>;
-  if (!wf.data || !vendors.data || !ev.data)
+  if (!wf.data || !vendors.data || !ev.data || (!criteria.data && !criteria.error))
     return <Spinner />;
   const w = wf.data;
   const vs = vendors.data;
@@ -34,11 +38,16 @@ export function ScreeningPanel({ evaluationId }) {
     ["Eligibility gate", stage(vs.length > 0 && vs.every((v) => v.eligibility), w.certification_reports.length > 0), "PASS / FAIL / PENDING"],
   ];
 
-  async function act(path, reviewer) {
+  // Without confirmed technical criteria no vendor can be ranked, and a started screening cannot be run again.
+  const rankable = criteria.data?.criteria_status === "CONFIRMED" && criteria.data.criteria.some((c) => c.kind === "TECHNICAL" && !c.rejected);
+  const criteriaHref = `/staff/evaluation/certification/${evaluationId}/requirements`;
+  const start = () => { setWarning(false); act(`/evaluations/${evaluationId}/workflow/start`); };
+
+  async function act(path) {
     setBusy(true);
     setProblem(undefined);
     try {
-      await api.post(path, undefined, reviewer);
+      await api.post(path);
       await Promise.all([wf.reload(), vendors.reload(), ev.reload()]);
     }
     catch (e) {
@@ -51,10 +60,19 @@ export function ScreeningPanel({ evaluationId }) {
 
   return (<>
     <PageHeader title="Certification screening" subtitle="The workflow screens every vendor in parallel, builds the compliance report, applies the hard eligibility gate, and only then evaluates PASS vendors." actions={<>
-      {!w.started && <Button disabled={busy || nVendors === 0 || !ev.data.requirements_confirmed_at} onClick={() => act(`/evaluations/${evaluationId}/workflow/start`, false)}>Start screening workflow</Button>}
-      {w.workflow_status === "FAILED" && w.started && !w.awaiting_human_review && w.waiting_for.length > 0 && (<Button disabled={busy} onClick={() => act(`/evaluations/${evaluationId}/workflow/retry`, true)}>Retry from checkpoint (reviewer token)</Button>)}
-      {w.awaiting_human_review && <Button disabled={busy} onClick={() => act(`/evaluations/${evaluationId}/workflow/resume`, true)}>Resume after review (reviewer token)</Button>}
+      {!w.started && <Button disabled={busy || nVendors === 0 || !ev.data.requirements_confirmed_at} onClick={() => (rankable ? start() : setWarning(true))}>Start screening workflow</Button>}
+      {w.workflow_status === "FAILED" && w.started && !w.awaiting_human_review && w.waiting_for.length > 0 && (<Button disabled={busy} onClick={() => act(`/evaluations/${evaluationId}/workflow/retry`)}>Retry from checkpoint</Button>)}
+      {w.awaiting_human_review && <Button disabled={busy} onClick={() => act(`/evaluations/${evaluationId}/workflow/resume`)}>Resume after review</Button>}
     </>}/>
+    {warning && (<Modal title="Start without technical criteria?" onClose={() => setWarning(false)}>
+      <p className="text-sm text-slate-700">Technical criteria are not confirmed for this evaluation. Vendors will be screened for certification, but <strong>none of them will be ranked</strong>.</p>
+      <p className="mt-2 text-sm text-slate-700">Screening cannot be run again for this evaluation once it has started.</p>
+      <div className="mt-4 flex flex-wrap justify-end gap-2">
+        <PortalButton variant="secondary" onClick={start}>Start without ranking</PortalButton>
+        <PortalButton href={criteriaHref}>Set up criteria first</PortalButton>
+      </div>
+    </Modal>)}
+    {!w.started && !rankable && (<div className="mb-4"><Notice tone="amber">Technical criteria are not confirmed yet, so vendors cannot be ranked. <Link href={criteriaHref} className="font-medium underline">Set them up on the Requirements step</Link> before starting.</Notice></div>)}
     {problem && <div className="mb-3"><ErrorBox error={problem}/></div>}
     {(ev.data.error || w.errors.length > 0) && <div className="mb-3"><ErrorBox error={[ev.data.error, ...w.errors].filter(Boolean).join(" · ")}/></div>}
     {w.awaiting_human_review && (<div className="mb-4"><Notice tone="amber">The workflow is paused: {w.pending_review.map((p) => p.name).join(", ")} need human review. Record decisions on the Human review tab, then resume. Passing vendors have already moved on.</Notice></div>)}

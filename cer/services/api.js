@@ -1,10 +1,5 @@
 // Thin typed client for the HAL backend. Errors use the backend's { error: { code, message, details } } envelope.
-const TOKEN_KEY = "hal.reviewerToken";
-
 export class ApiError extends Error {
-  status;
-  code;
-  details;
   constructor(status, code, message, details) {
     super(message);
     this.status = status;
@@ -13,35 +8,8 @@ export class ApiError extends Error {
   }
 }
 
-export function getReviewerToken() {
-  try {
-    return sessionStorage.getItem(TOKEN_KEY) ?? "";
-  }
-  catch {
-    return "";
-  }
-}
-
-export function setReviewerToken(token) {
-  try {
-    if (token)
-      sessionStorage.setItem(TOKEN_KEY, token);
-    else
-      sessionStorage.removeItem(TOKEN_KEY);
-  }
-  catch {
-    /* storage unavailable: the token simply is not remembered */
-  }
-}
-
-async function request(path, init = {}, reviewer = false) {
+async function request(path, init = {}) {
   const headers = new Headers(init.headers);
-  if (reviewer) {
-    const token = getReviewerToken();
-    if (!token)
-      throw new ApiError(401, "missing_token", "Enter your reviewer token (top right) first");
-    headers.set("X-Reviewer-Token", token);
-  }
   if (init.body && !(init.body instanceof FormData))
     headers.set("Content-Type", "application/json");
   const res = await fetch(`/api/cer${path}`, { ...init, headers, cache: "no-store" });
@@ -66,7 +34,7 @@ async function request(path, init = {}, reviewer = false) {
 
 export const api = {
   get: (path) => request(path),
-  post: (path, body, reviewer = false) => request(path, { method: "POST", body: body === undefined ? undefined : JSON.stringify(body) }, reviewer),
+  post: (path, body) => request(path, { method: "POST", body: body === undefined ? undefined : JSON.stringify(body) }),
   postForm: (path, form) => request(path, { method: "POST", body: form }),
 };
 

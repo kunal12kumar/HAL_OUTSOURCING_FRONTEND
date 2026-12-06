@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Badge, Button, Card, Empty, ErrorBox, Notice, PageHeader, Spinner, StatusBadge } from "@/cer/components/ui";
 import { useApi } from "@/cer/hooks/useApi";
 import { api, downloadUrl } from "@/cer/services/api";
+import { Button as PortalButton, Modal } from "@/components/ui";
 
 export function ReviewPanel({ evaluationId }) {
   const vendors = useApi(`/evaluations/${evaluationId}/vendors`, 5000);
@@ -15,6 +16,7 @@ export function ReviewPanel({ evaluationId }) {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState();
   const [done, setDone] = useState();
+  const [confirming, setConfirming] = useState(false);
 
   if (vendors.error)
     return <ErrorBox error={vendors.error}/>;
@@ -49,17 +51,18 @@ export function ReviewPanel({ evaluationId }) {
   async function submit() {
     if (!sel)
       return;
+    setConfirming(false);
     setBusy(true);
     setProblem(undefined);
     setDone(undefined);
     try {
       const base = `/evaluations/${evaluationId}/vendors/${sel.vendor.id}`;
       if (sel.type === "CERT")
-        await api.post(`${base}/review`, { requirement_code: sel.code, decision, reason }, true);
+        await api.post(`${base}/review`, { requirement_code: sel.code, decision, reason });
       else if (sel.type === "CRITERION")
-        await api.post(`${base}/criteria/review`, { criterion_code: sel.code, decision, reason }, true);
+        await api.post(`${base}/criteria/review`, { criterion_code: sel.code, decision, reason });
       else
-        await api.post(`${base}/commercial/approve`, { reason }, true);
+        await api.post(`${base}/commercial/approve`, { reason });
       setDone(`Recorded: ${sel.vendor.name} · ${sel.code} → ${decision}. If the vendor now passes, resume the workflow on the Screening tab.`);
       setDecision("");
       setReason("");
@@ -79,6 +82,18 @@ export function ReviewPanel({ evaluationId }) {
   const isImage = doc && /\.(png|jpe?g)$/i.test(doc.filename);
 
   return (<>
+    {confirming && sel && (<Modal title="Are you okay with your decision?" onClose={() => setConfirming(false)}>
+      <dl className="divide-y divide-slate-200 border border-slate-300 text-sm">
+        {[["Vendor", sel.vendor.name], ["Item", sel.title], ["Your decision", decision], ["Your reason", reason.trim()]].map(([k, v]) => (
+          <div key={k} className="grid grid-cols-3 gap-3 px-3 py-2"><dt className="text-slate-600">{k}</dt><dd className="col-span-2 whitespace-pre-line break-words font-medium text-slate-900">{v}</dd></div>
+        ))}
+      </dl>
+      <p className="mt-3 text-xs text-slate-600">Yes records this decision under your name. No takes you back to look again.</p>
+      <div className="mt-4 flex justify-end gap-2">
+        <PortalButton variant="secondary" onClick={() => setConfirming(false)}>No, let me check again</PortalButton>
+        <PortalButton onClick={submit}>Yes, record it</PortalButton>
+      </div>
+    </Modal>)}
     <PageHeader title="Human review" subtitle="The model's output is shown for inspection only. It never approves its own uncertain extraction: an authorised reviewer decides, with a recorded reason."/>
     {done && <div className="mb-3"><Notice>{done}</Notice></div>}
     {items.length === 0 ? <Empty>Nothing is waiting for review.</Empty> : (<div className="grid gap-6 lg:grid-cols-3">
@@ -111,7 +126,7 @@ export function ReviewPanel({ evaluationId }) {
           <label htmlFor="reason" className="mb-1 mt-3 block text-sm font-medium">Reason (min 10 characters, recorded in the audit log)</label>
           <textarea id="reason" value={reason} onChange={(e) => setReason(e.target.value)} rows={2} className="w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-sm"/>
           {problem && <div className="mt-2"><ErrorBox error={problem}/></div>}
-          <div className="mt-3"><Button disabled={busy || !decision || reason.trim().length < 10} onClick={submit}>{busy ? "Submitting…" : "Submit decision (reviewer token required)"}</Button></div>
+          <div className="mt-3"><Button disabled={busy || !decision || reason.trim().length < 10} onClick={() => setConfirming(true)}>{busy ? "Submitting…" : "Submit decision"}</Button></div>
         </div>
         </Card>
         {url && (<Card title={`Original document: ${doc?.filename ?? ""}`} actions={<a className="text-sm underline" href={url} target="_blank" rel="noreferrer">open in new tab</a>}>
